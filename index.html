@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13243a">
+  <meta name="application-name" content="Rental PS">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest?v=27">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="description" content="Pencatatan rental PS dan jajanan secara online untuk dua admin.">
+  <title>Catatan Rental PS</title>
+  <link rel="stylesheet" href="styles.css?v=share-master-44">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand"><img class="brand-mark" src="icons/icon-192.png" alt="Logo Blessing Game"><div><strong>Catatan Rental PS</strong><small>Data sinkron antar-admin</small></div></div>
+      <div class="top-actions"><button id="installApp" class="btn install-btn hidden" type="button">Pasang aplikasi</button><span id="syncState" class="sync-pill">Menghubungkan…</span></div>
+    </header>
+    <nav class="tabs" aria-label="Menu utama">
+      <button class="tab active" data-page="home">Operasional</button><button class="tab" data-page="masters">Master data</button><button class="tab" data-page="reports">Rekap</button><button class="tab" data-page="sharing">Bagi hasil</button>
+    </nav>
+    <main>
+      <section id="page-home" class="page">
+        <div class="hero"><div><p class="eyebrow">OPERASIONAL HARI INI</p><h1>Catat sesi dan jajanan</h1><p>Perubahan tampil di HP admin lain secara otomatis.</p></div><strong id="today" class="today"></strong></div>
+        <section class="stats"><article><span>Sesi aktif</span><strong id="activeCount">0</strong></article><article><span>Selesai hari ini</span><strong id="doneCount">0</strong></article><article><span>Pemasukan hari ini</span><strong id="incomeToday">Rp0</strong></article><article><span>Jajanan terjual</span><strong id="snackQtyToday">0</strong></article></section>
+        <div id="outageBanner" class="outage-banner hidden"><div><strong>Listrik padam</strong><small>Waktu main semua sesi aktif sedang dijeda.</small></div><button id="resumePower" class="btn light">Listrik menyala</button></div>
+        <div class="columns">
+          <div class="column">
+            <section class="card"><div class="card-head"><div><h2>Mulai sesi</h2><p>Tarif dan unit mengikuti master PS.</p></div></div><form id="sessionForm" class="form">
+              <label>Nama pelanggan<input id="customer" required maxlength="80" placeholder="Masukkan nama"></label>
+              <label>Unit PS<select id="psSelect" required></select></label>
+              <div><span class="label">Paket main</span><div class="choice-group"><button type="button" class="choice" data-hours="0.5">30 menit</button><button type="button" class="choice active" data-hours="1">1 jam</button><button type="button" class="choice" data-hours="2">2 jam</button><button type="button" class="choice" data-hours="3">3 jam</button></div><button type="button" class="choice extra-choice unlimited-choice" data-hours="0">∞ Main tanpa batas</button><button type="button" id="extra30Choice" class="choice extra-choice">＋ Tambah 30 menit · Rp3.000</button></div>
+              <div class="price-line"><span id="rateText">Tarif sesi</span><strong id="sessionPrice">Rp0</strong></div>
+              <button class="btn primary wide" type="submit">Mulai sesi</button>
+            </form></section>
+            <section class="card"><div class="card-head"><div><h2>Catat jajanan</h2><p>Pilih pelanggan aktif atau penjualan umum.</p></div></div><form id="saleForm" class="form">
+              <label>Pelanggan / sesi<select id="saleSession"></select></label>
+              <label id="buyerWrap">Nama pembeli<input id="buyer" maxlength="80" placeholder="Opsional"></label>
+              <label>Jajanan<select id="snackSelect"></select></label>
+              <label>Jumlah<input id="saleQty" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
+              <button class="btn primary wide" type="submit">Catat penjualan</button>
+            </form></section>
+          </div>
+          <div class="column">
+            <section class="card"><div class="card-head"><div><h2>Sesi sedang berjalan</h2><p>Sisa waktu berhenti otomatis saat listrik padam.</p></div><button id="powerOutage" class="btn warning">Mati lampu</button></div><div id="activeSessions" class="list empty-state">Belum ada sesi aktif.</div></section>
+            <section class="card"><div class="card-head"><div><h2>Riwayat hari ini</h2><p>Sesi selesai dan rincian jajanan.</p></div></div><div class="history-search"><input id="historySearch" type="search" placeholder="Cari nama, unit PS, atau jajanan" aria-label="Cari riwayat"><input id="historyDate" type="date" aria-label="Filter tanggal riwayat"></div><div id="history" class="list empty-state">Belum ada catatan hari ini.</div><div id="historyMoreWrap" class="history-more hidden"><button id="historyNext" class="btn ghost" type="button">Berikutnya</button></div></section>
+          </div>
+        </div>
+      </section>
+      <section id="page-masters" class="page hidden">
+        <div class="page-title"><div><p class="eyebrow">PENGATURAN</p><h1>Master data</h1><p>Kelola unit PS, jajanan, dan bagi hasil.</p></div></div>
+        <div class="columns">
+          <section class="card"><div class="card-head"><div><h2>Master PS & tarif</h2><p>Unit yang sedang dipakai tidak bisa dihapus.</p></div></div><form id="psMasterForm" class="form compact"><input id="psEditId" type="hidden"><label>Nama unit<input id="psName" required placeholder="Contoh: PS 1"></label><label>Tipe PS<select id="psType"><option>PS 3</option><option>PS 4</option><option>PS 5</option><option>Lainnya</option></select></label><label>Tarif per jam (Rp)<input id="psRate" type="number" min="0" step="500" inputmode="numeric" required></label><div class="row"><button class="btn primary" type="submit">Simpan unit</button><button id="psCancel" class="btn ghost hidden" type="button">Batal</button></div></form><div id="psMasterList" class="list"></div></section>
+          <section class="card"><div class="card-head"><div><h2>Master jajanan</h2><p>Jajanan dipisah berdasarkan kategori dan harga.</p></div></div><form id="snackMasterForm" class="form compact"><input id="snackEditId" type="hidden"><label>Nama jajanan<input id="snackName" required placeholder="Contoh: Mi rebus biasa"></label><label>Kategori<select id="snackCategory" required><option value="" disabled selected>Pilih Teteh atau Anto</option><option value="Teteh">Teteh</option><option value="Anto">Anto</option></select></label><label>Harga jual (Rp)<input id="snackPrice" type="number" min="0" step="500" inputmode="numeric" required></label><div class="row"><button class="btn primary" type="submit">Simpan jajanan</button><button id="snackCancel" class="btn ghost hidden" type="button">Batal</button></div></form><div id="snackMasterList" class="snack-master-groups"></div></section>
+        </div>
+        <section class="card share-master-card"><div class="card-head"><div><h2>Master Bagi Hasil</h2><p>Pengaturan baru berlaku untuk sesi yang selesai setelah disimpan.</p></div></div><form id="shareMasterForm" class="form">
+          <div id="shareMasterRows" class="share-master-rows"></div>
+          <button type="button" id="shareMasterAdd" class="btn ghost">+ Tambah penerima</button>
+          <div class="price-line"><span>Total persentase</span><strong id="shareMasterSum">100%</strong></div>
+          <p id="shareMasterMessage" class="share-master-message" role="status"></p>
+          <div class="row"><button id="shareMasterSave" class="btn primary" type="submit" disabled>Simpan bagi hasil</button><button id="shareMasterReset" class="btn ghost" type="button">Muat ulang</button></div>
+        </form></section>
+      </section>
+      <section id="page-reports" class="page hidden">
+        <div class="page-title"><div><p class="eyebrow">LAPORAN</p><h1>Rekap pemasukan</h1><p>Pilih periode dan kategori jajanan untuk melihat laporan terperinci.</p></div></div>
+        <section class="stats report-stats"><article><span>Sewa PS</span><strong id="reportRent">Rp0</strong></article><article><span>Jajanan Teteh</span><strong id="reportTeteh">Rp0</strong></article><article><span>Jajanan Anto</span><strong id="reportAnto">Rp0</strong></article><article><span>Total masuk</span><strong id="reportTotal">Rp0</strong></article><article><span>Sesi selesai</span><strong id="reportSessions">0</strong></article><article><span>Total jam main</span><strong id="reportHours">0 jam</strong></article></section>
+        <section class="card"><div class="card-head"><div><h2>Rincian transaksi</h2><p id="reportCaption"></p></div><div class="report-actions"><button id="exportCsv" class="btn ghost" type="button">Unduh CSV</button><button id="printReportButton" class="btn primary" type="button">Cetak / PDF</button></div></div><div class="report-tools"><label>Dari<input id="reportDateFrom" type="date"></label><label>Sampai<input id="reportDateTo" type="date"></label><label>Jenis / kategori<select id="reportType" aria-label="Filter jenis transaksi"><option value="all">Semua</option><option value="rent">Sewa PS</option><option value="category:Teteh">Jajanan Teteh</option><option value="category:Anto">Jajanan Anto</option></select></label><label class="report-search-field">Cari<input id="reportSearch" type="search" placeholder="Pelanggan, unit PS, atau jajanan" aria-label="Cari transaksi rekap"></label><div class="report-month-close"><label>Bulan untuk closing<input id="reportMonth" type="month"></label><button id="closeMonth" class="btn warning" type="button">Tutup Bulan</button><small id="monthCloseStatus">Semua transaksi bulan yang belum ditutup tetap bisa diedit.</small></div></div><p id="reportCount" class="report-count"></p><div id="reportList" class="list empty-state">Belum ada transaksi.</div><div id="reportMoreWrap" class="history-more hidden"><button id="reportNext" class="btn ghost" type="button">Berikutnya</button></div></section><section id="printReport" class="print-only" aria-label="Laporan siap cetak"></section>
+      </section>
+      <section id="page-sharing" class="page hidden">
+        <div class="page-title"><div><h1>Bagi hasil sewa PS</h1><p>Pembagian otomatis dari sewa PS yang sudah selesai, tanpa jajanan.</p></div></div>
+        <section class="card share-card">
+          <div class="card-head"><div><h2>Periode pembagian</h2><p id="sharePeriodText"></p></div></div>
+          <div class="form share-filters">
+            <label>Periode<select id="sharePeriod"><option value="month">Bulanan</option><option value="day">Harian</option><option value="all">Semua bulan</option></select></label>
+            <label id="shareMonthWrap">Bulan<input id="shareMonth" type="month"></label>
+            <label id="shareDateWrap" class="hidden">Tanggal<input id="shareDate" type="date"></label>
+          </div>
+          <div class="share-summary"><div><span>Total sewa PS</span><strong id="shareRent">Rp0</strong></div><div><span>Sesi selesai</span><strong id="shareSessions">0</strong></div></div>
+          <div class="share-breakdown">
+            <div id="shareAllocationRows"></div>
+            <div class="share-total"><strong class="share-name">Total pembagian</strong><small class="share-percent">100%</small><strong id="shareTotal">Rp0</strong></div>
+          </div>
+          <p id="shareMixedNote" class="share-empty hidden">Persentase mengikuti pengaturan di akhir periode. Nominal dihitung sesuai pengaturan saat masing-masing sesi selesai; tanda — berarti penerima sudah tidak aktif.</p>
+          <p id="shareEmpty" class="share-empty hidden">Belum ada sesi selesai pada periode ini.</p>
+        </section>
+      </section>
+    </main>
+    <dialog id="editStartDialog" class="payment-dialog"><form id="editStartForm"><h2>Ubah jam mulai</h2><p id="editStartName"></p><input id="editStartId" type="hidden"><input id="editStartExpected" type="hidden"><label>Jam mulai sebenarnya<input id="editStartTime" type="datetime-local" required class="edit-start-time"></label><p>Timer menyesuaikan jam mulai baru. Paket tetap memakai tarif paket; sesi tanpa batas memakai durasi aktual per menit.</p><div class="payment-actions"><button id="editStartCancel" class="btn ghost" type="button">Batal</button><button id="saveStartEdit" class="btn primary" type="submit">Simpan jam mulai</button></div></form></dialog>
+    <dialog id="paymentDialog" class="payment-dialog"><form id="paymentForm"><h2 id="paymentTitle">Pembayaran & akhiri sesi</h2><p id="paymentHint">Masukkan uang yang diterima. Kembalian dihitung otomatis.</p><div class="payment-summary"><div><span>Waktu main efektif</span><strong id="playedTimeText">0 menit</strong></div><div><span>Sewa PS</span><strong id="suggestedRentText">Rp0</strong></div><div><span>Jajanan</span><strong id="cashSnacksText">Rp0</strong></div><div><span>Total tagihan</span><strong id="cashDueText">Rp0</strong></div></div><label for="paidRentInput">Nominal sewa PS</label><div class="rupiah-input"><span>Rp</span><input id="paidRentInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0" required></div><label for="cashReceivedInput">Uang diterima</label><div class="rupiah-input"><span>Rp</span><input id="cashReceivedInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan uang bayar" required></div><div class="cash-change"><span>Kembalian</span><strong id="cashChangeText">Rp0</strong></div><p id="cashShortText" class="cash-short hidden">Uang diterima masih kurang dari total tagihan.</p><div class="payment-actions"><button id="cancelPayment" class="btn ghost" type="button">Batal</button><button id="savePayment" class="btn primary" type="submit">Catat & akhiri</button></div></form></dialog>
+    <dialog id="transactionEditDialog" class="payment-dialog transaction-edit-dialog"><form id="transactionEditForm"><h2 id="transactionEditTitle">Edit transaksi</h2><p>Perbarui semua bagian transaksi sebelum bulan ditutup.</p><input id="transactionEditSessionId" type="hidden"><input id="transactionEditSaleId" type="hidden"><section id="transactionRentSection" class="edit-section"><h3>Sewa awal</h3><div class="edit-grid"><label>Nama pelanggan<input id="transactionCustomer" maxlength="100" required></label><label>Unit PS<select id="transactionUnit" required></select></label><label>Waktu mulai<input id="transactionStart" type="datetime-local" required></label><label>Waktu selesai<input id="transactionEnd" type="datetime-local"></label><label>Paket awal<select id="transactionHours" required><option value="0.5">30 menit</option><option value="1">1 jam</option><option value="2">2 jam</option><option value="3">3 jam</option><option value="0" disabled>Tanpa batas</option></select></label><label>Tarif per jam (Rp)<input id="transactionRate" type="number" min="0" step="500" required></label><label>Waktu main efektif (menit)<input id="transactionPlayedMinutes" type="number" min="0" step="1"></label><label>Nominal sewa total (opsional)<input id="transactionRentOverride" type="number" min="0" step="500" placeholder="Otomatis dari paket + tambahan"></label></div></section><section id="transactionExtensionsSection" class="edit-section"><div class="edit-section-head"><h3>Tambahan</h3><button id="addTransactionExtension" class="small-btn" type="button">+ Tambah waktu</button></div><div id="transactionExtensions" class="edit-rows"></div></section><section class="edit-section"><div class="edit-section-head"><h3>Jajanan</h3><button id="addTransactionSnack" class="small-btn" type="button">+ Tambah jajanan</button></div><div id="transactionSnacks" class="edit-rows"></div></section><div class="payment-actions"><button id="cancelTransactionEdit" class="btn ghost" type="button">Batal</button><button id="saveTransactionEdit" class="btn primary" type="submit">Simpan semua perubahan</button></div></form></dialog>
+    <dialog id="confirmDialog" class="payment-dialog confirm-dialog"><div class="confirm-brand"><img src="icons/icon-192.png" alt=""><strong>Rental PS</strong></div><h2 id="confirmTitle">Konfirmasi</h2><p id="confirmMessage"></p><div class="payment-actions"><button id="confirmCancel" class="btn ghost" type="button">Batal</button><button id="confirmProceed" class="btn primary" type="button">Lanjutkan</button></div></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js?v=share-master-44"></script>
+  <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=43').catch(console.error));</script>
+</body>
+</html>
